@@ -1,4 +1,72 @@
-# Beyond AI-Assisted Coding: Understanding and Building AI Agents
+# DevFest College Park 2026: Less Babysitting, Better Code
+
+The College Park presenter deck is prepared for **5 December 2026, online**:
+
+- [Animated presenter deck](./Less_Babysitting_Better_Code_DevFest_College_Park_2026_Animated.pptx)
+- [Animated deck PDF backup](./Less_Babysitting_Better_Code_DevFest_College_Park_2026_Animated.pdf)
+
+**Subtitle:** Antigravity, MCP & Agent Skills. **Slot:** speaker-confirmed
+40 minutes, including five minutes of Q&A. All 20 slides have timed speaker
+notes: introduction/PRD 0-7, Antigravity overview 7-9, model choice 9-11,
+Antigravity workflow/setup 11-15, Skills 15-19,
+MCP and agent boundaries 19-26, live tools 26-29, audience quiz 29-34,
+takeaway 34-35, Q&A 35-40.
+
+The [official event page](https://gdg.community.dev/events/details/google-gdg-college-park-presents-devfest-college-park-2026/)
+lists December 5, 11:00 AM-12:30 PM EST for the whole event, not an individual
+speaker slot. This is 9:30-11:00 PM IST. Confirm your start time with organizers.
+
+The College Park copies retain the existing artwork, portrait, repository QR,
+demo/website hyperlinks and native animations. All slides use a white/navy
+visual system with blue, teal and pink card headers. Presenter prompts, demo
+rehearsal reminders and timings are in PowerPoint speaker notes, not the
+audience-facing slides. The final slide retains only the Name Race repository
+and numbered build guide; the Antigravity documentation and workshop-repository
+references have been removed from that slide.
+The closing repository QR is a static, high-resolution black/white image with
+a four-module quiet zone, shown at 180 points square. It is not animated.
+The tool-landscape, installation and two-agent overview slides were condensed
+into the retained workflow/code slides and their notes to reach exactly 20 slides.
+
+They describe the current **three-question**
+Name Race recap: 100 points and one third of the track per correct answer,
+300 maximum, one-click close/advance, and podium after question three.
+Create a fresh room without a password and keep its creator browser/cookies.
+The deployed recap questions cover briefs, Skills and verification, not
+Antigravity product trivia. The Kathmandu decks below are unchanged.
+
+Slide 2 reuses the WeAreDevelopers poll: "What did your agent promote you to?"
+Participants reply 1/2/3 in meeting chat: a faster developer, a full-time reviewer,
+or an agent babysitter. All three choices and punchlines are visible immediately,
+without click-by-click animation. It is not scored
+and does not change the three-question Name Race quiz. Allow one minute; the
+outcome and vibe-coding slides share the next minute to preserve the 40-minute slot.
+
+Slides 4-6 cover a concise Product Requirements Document: user/problem, outcome,
+scope/non-goals, constraints, open questions, measurable acceptance criteria and
+edge cases. Name Race provides the worked example. Slide 9 connects the PRD to
+Antigravity: explicitly reference the document and project rules, clarify decisions,
+review the implementation plan, approve a small slice, and verify each criterion.
+`PRD.md` is a suggested project convention, not a built-in automatic-loading feature.
+Speaker notes provide read-aloud explanations; slide count and timings are unchanged.
+
+Slide 8 explains model choice: faster models for focused edits, deeper reasoning
+for ambiguous or difficult tasks, and Orchestrator for coordinated planning and
+execution where available. Model selection sits below the prompt box; models,
+thinking levels and Orchestrator access depend on plan and surface. The notes
+include a rehearsal example, switching behavior and the
+[official model documentation](https://antigravity.google/docs/models)
+(checked 4 December 2026). These are task-based heuristics, not model benchmarks.
+
+To reapply the College Park content edits, run
+`python .\workshop\update_college_park_slides.py --deck Less_Babysitting_Better_Code_DevFest_College_Park_2026_Animated`
+from the repository root, then export the presenter deck with
+`export_slides.ps1 -ScratchDirectory <private-render-folder> -DeckNames Less_Babysitting_Better_Code_DevFest_College_Park_2026_Animated -ExpectedSlideCount 20`.
+Use native PowerPoint rendering to verify 20 pages per PDF, text bounds and QR scanning.
+
+---
+
+# Original Kathmandu workshop: Beyond AI-Assisted Coding
 
 ## Road to DevFest Nepal 2026 | Online Workshop Series #1
 

@@ -1,6 +1,8 @@
 param(
     [Parameter(Mandatory = $true)]
-    [string]$ScratchDirectory
+    [string]$ScratchDirectory,
+    [string[]]$DeckNames = @('Beyond_AI_Assisted_Coding', 'Beyond_AI_Assisted_Coding_Animated'),
+    [int]$ExpectedSlideCount = 21
 )
 
 $ErrorActionPreference = 'Stop'
@@ -10,15 +12,15 @@ $app = $null
 $deck = $null
 try {
     $app = New-Object -ComObject PowerPoint.Application
-    foreach ($name in @('Beyond_AI_Assisted_Coding', 'Beyond_AI_Assisted_Coding_Animated')) {
+    foreach ($name in $DeckNames) {
         $source = Join-Path $PSScriptRoot "$name.pptx"
         $copy = Join-Path $ScratchDirectory "$name.render-copy.pptx"
         Copy-Item -LiteralPath $source -Destination $copy
         try {
             # Render a private copy, not a presentation the user may have open.
             $deck = $app.Presentations.Open($copy, -1, 0, 0)
-            if ($deck.Slides.Count -ne 21) {
-                throw "Expected 21 slides in $name."
+            if ($deck.Slides.Count -ne $ExpectedSlideCount) {
+                throw "Expected $ExpectedSlideCount slides in $name."
             }
             $preview = Join-Path $ScratchDirectory $name
             New-Item -ItemType Directory -Path $preview -Force | Out-Null
@@ -37,7 +39,7 @@ try {
                 $slide.Export((Join-Path $preview "slide-$($slide.SlideIndex).png"), 'PNG', 1440, 810)
             }
             $deck.SaveAs((Join-Path $PSScriptRoot "$name.pdf"), 32)
-            Write-Output "Exported $name.pdf and 21 slide previews."
+            Write-Output "Exported $name.pdf and $ExpectedSlideCount slide previews."
         } finally {
             if ($null -ne $deck) {
                 $deck.Close()
