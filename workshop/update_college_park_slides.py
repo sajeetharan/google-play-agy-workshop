@@ -101,7 +101,7 @@ COMPACT_TIMES = (
 DEMO_REPO = "https://github.com/sajeetharan/name-race-agent-workshop"
 COMPACT_NOTES = {
     6: "Other coding tools include GitHub Copilot, Cursor and Claude Code. Today we focus on the Antigravity workflow, not a tool ranking.",
-    10: "Start in a trusted project folder with a signed-in Antigravity account. Restore the locked dependencies, run the checks and launch the local app. Keep keys private and tool permissions separate from the plan.",
+    12: "Antigravity App is a standalone desktop command center for agent conversations, plans and diffs. IDE integration brings the agent into your existing editor through an extension. The App and the VS Code extension are different surfaces, not the same application. Earlier Antigravity IDE releases were a standalone editor; distinguish those from the current App and IDE-extension workflow. In the App, use Ctrl+K and Files to find project files; do not expect the conversation sidebar to be an editor Explorer. In VS Code, the Explorer and editor remain available, with the Antigravity extension supplying agent chat and review. The PRD, plan, approved tool scope and verification still matter on either surface. Official sources checked 5 December 2026: https://antigravity.google/docs/overview/ and https://antigravity.google/docs/ide/extensions/vscode/",
     17: "Antigravity is the development agent building the application. The optional Gemini commentator is a separate bounded application agent: one anonymous read, no scoring or room control. The full distinction is visible in the code and tool trace.",
 }
 
@@ -263,7 +263,15 @@ POLISHED_TEXT = {
         19: "Check every acceptance item.\n\nRun tests + inspect the UI.\n\nUpdate PRD when scope changes.\n\nReuse workflow in a Skill.",
     },
     10: {4: "Start with a trusted workspace, a signed-in account, and a reviewed project."},
-    11: {19: "Locked dependencies.\n\nStrict build + test suite.\n\nNo ADK or key needed.\n\nExplicit AI OFF state.\n\nReproducible local setup."},
+    11: {
+        2: "ANTIGRAVITY / APP + IDE",
+        3: "Antigravity App or your IDE?",
+        4: "Different surfaces for the same agent workflow. Choose where you want to work.",
+        12: "Antigravity App",
+        14: "Standalone desktop command center.\n\nConversations, plans and diffs.\n\nManage work beyond one editor.\n\nFind files: Ctrl+K -> Files.",
+        18: "Inside your IDE",
+        19: "Extension in your existing editor.\n\nVS Code: Explorer + source editing.\n\nAgent chat, plans and inline diffs.\n\nKeep your editor workflow.",
+    },
     14: {19: "Focused instructions.\n\nExplicit activation.\n\nHost discovery required.\n\nProject rules still apply.\n\nReviewed, tested changes."},
     18: {20: "One read-only MCP tool.\n\nAnonymous summary only.\n\nModel chooses style only.\n\nCode validates facts.\n\nNo scores or winners by AI."},
     19: {
@@ -273,7 +281,6 @@ POLISHED_TEXT = {
 }
 POLISH_NOTES = {
     10: "Prepare the demo in advance; use the repository to repeat setup afterward.",
-    11: "Keep a working reference checkout for the demo.",
     14: "Show the instruction excerpt and full Skill in the repo. Ask for name-race-builder, check host discovery, and review before edits.",
     18: "This is an excerpt, not a complete function. Inspect src/agent.ts and run npm run check.",
     19: "Set any optional API key privately and restart before the talk. Inspect the actual tool call/result trace. Rehearse Gemini privately.",
@@ -308,6 +315,60 @@ def polish_slide(root, slide, number, title_template, header_fills):
     shapes = {int(node.get("id")): node.getparent().getparent()
               for node in root.xpath(".//p:sp/p:nvSpPr/p:cNvPr", namespaces=NS)}
     moved = []
+    if number == 11:
+        geometry = {
+            9: (36.75, 147, 321, 226.5), 10: (33, 142.5, 321, 226.5),
+            11: (42, 153.75, 303, 33.75), 12: (49.5, 156.75, 288, 27.75),
+            14: (47.25, 200.25, 292.5, 154.5),
+            15: (371.25, 147, 321, 226.5), 16: (367.5, 142.5, 321, 226.5),
+            17: (376.5, 153.75, 303, 33.75), 18: (384, 156.75, 288, 27.75),
+            19: (381.75, 200.25, 292.5, 154.5), 26: (331, 134, 17, 17),
+        }
+        for shape_id, (x, y, width, height) in geometry.items():
+            transform = shapes[shape_id].find("p:spPr/a:xfrm", namespaces=NS)
+            transform.find(tag("a:off")).set("x", str(round(x * 12700)))
+            transform.find(tag("a:off")).set("y", str(round(y * 12700)))
+            transform.find(tag("a:ext")).set("cx", str(round(width * 12700)))
+            transform.find(tag("a:ext")).set("cy", str(round(height * 12700)))
+        for shape_id in (11, 12):
+            geom = shapes[shape_id].find("p:spPr/a:prstGeom", namespaces=NS)
+            geom.set("prst", "roundRect" if shape_id == 11 else "rect")
+        header_props = shapes[11].find(tag("p:spPr"))
+        header_props.replace(header_props.find(tag("a:prstGeom")),
+                             deepcopy(shapes[17].find("p:spPr/a:prstGeom", namespaces=NS)))
+        for shape_id in (11, 12, 13):
+            node = shapes[shape_id]
+            props = node.find(tag("p:spPr"))
+            for effects in list(props.findall(tag("a:effectLst"))):
+                props.remove(effects)
+            etree.SubElement(props, tag("a:effectLst"))
+            style = node.find(tag("p:style"))
+            if style is not None:
+                node.remove(style)
+        properties = shapes[12].find(tag("p:spPr"))
+        for fill in properties.findall(tag("a:solidFill")):
+            properties.remove(fill)
+        if properties.find(tag("a:noFill")) is None:
+            properties.insert(2, etree.Element(tag("a:noFill")))
+        dot_props = shapes[13].find(tag("p:spPr"))
+        for fill in list(dot_props.findall(tag("a:solidFill"))):
+            dot_props.remove(fill)
+        if dot_props.find(tag("a:noFill")) is None:
+            dot_props.insert(2, etree.Element(tag("a:noFill")))
+        for shape_id in (12, 14, 18, 19):
+            body = shapes[shape_id].find(tag("p:txBody"))
+            frame = body.find(tag("a:bodyPr"))
+            for key in ("lIns", "rIns", "tIns", "bIns"):
+                frame.set(key, "0")
+            for props in body.xpath(".//a:defRPr | .//a:rPr", namespaces=NS):
+                latin = props.find(tag("a:latin"))
+                if latin is not None:
+                    latin.set("typeface", "Google Sans")
+                props.set("b", "1" if shape_id in (12, 18) else "0")
+            if shape_id in (12, 18):
+                frame.set("anchor", "ctr")
+                for props in body.xpath(".//a:pPr", namespaces=NS):
+                    props.set("algn", "ctr")
     for shape in slide.shapes:
         if not shape.has_text_frame or not shape.text:
             continue
@@ -316,7 +377,10 @@ def polish_slide(root, slide, number, title_template, header_fills):
             replace_body(shapes[shape.shape_id].find(tag("p:txBody")), [""])
     for shape_id, value in POLISHED_TEXT.get(number, {}).items():
         shape = next(shape for shape in slide.shapes if shape.shape_id == shape_id)
-        lines, size, leading = fitted_lines(value, shape)
+        if number == 11 and shape_id in (12, 14, 18, 19):
+            lines, size, leading = value.split("\n"), 13.5 if shape_id in (12, 18) else 12.75, 1.22
+        else:
+            lines, size, leading = fitted_lines(value, shape)
         replace_body(shapes[shape_id].find(tag("p:txBody")), lines, size=size, leading=leading)
     if number in (5, 18, 21):
         titles = {5: "PRD -> plan -> verified code",
@@ -343,7 +407,7 @@ def polish_slide(root, slide, number, title_template, header_fills):
     active = ("VIBE" if number <= 5 else "TOOLS" if number <= 9 else
               "SETUP" if number <= 12 else "SKILLS" if number <= 14 else
               "MCP" if number <= 16 else "AGENT")
-    code_ids = {11: 14, 14: 14, 16: 14, 18: 15, 19: 12}
+    code_ids = {14: 14, 16: 14, 18: 15, 19: 12}
     for shape in slide.shapes:
         if shape.shape_id not in shapes:
             continue
@@ -351,7 +415,10 @@ def polish_slide(root, slide, number, title_template, header_fills):
         properties = node.find(tag("p:spPr"))
         body = node.find(tag("p:txBody"))
         value = "\n".join(body.xpath(".//a:t/text()", namespaces=NS)) if body is not None else ""
-        x, y, width, height = (value / 12700 for value in (shape.left, shape.top, shape.width, shape.height))
+        transform = properties.find(tag("a:xfrm"))
+        offset, extent = transform.find(tag("a:off")), transform.find(tag("a:ext"))
+        x, y, width, height = (int(value) / 12700 for value in
+                              (offset.get("x"), offset.get("y"), extent.get("cx"), extent.get("cy")))
         if width == 720 and height == 405:
             solid_fill(properties, "FFFFFF")
         if value in ("VIBE", "TOOLS", "SETUP", "SKILLS", "MCP", "AGENT") and width == 49 and height == 16:
@@ -530,6 +597,8 @@ def update(path):
         notes = etree.fromstring(entries[notes_part])
         body = notes.xpath('.//p:sp[p:nvSpPr/p:nvPr/p:ph/@type="body"]/p:txBody', namespaces=NS)[0]
         text = slide.notes_slide.notes_text_frame.text
+        if number == 12:
+            text = COMPACT_NOTES[12]
         if is_poll and POLL_NOTES not in text:
             text = POLL_NOTES
         if is_model and MODEL_NOTES not in text:
@@ -589,7 +658,7 @@ def update(path):
                         if part == parts[KEEP_SLIDES.index(9) if compact else 8] and expression == ".//a:hlinkClick":
                             continue
                         if part in tuple(parts[KEEP_SLIDES.index(n) if compact else n - 1]
-                                         for n in (6, 19, 22, 23)) and expression == ".//a:xfrm":
+                                         for n in (6, 12, 19, 22, 23)) and expression == ".//a:xfrm":
                             continue
                         def values(content):
                             return [node if isinstance(node, str) else etree.tostring(node)

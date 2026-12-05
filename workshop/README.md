@@ -27,6 +27,10 @@ The closing repository QR is a static, high-resolution black/white image with
 a four-module quiet zone, shown at 180 points square. It is not animated.
 The tool-landscape, installation and two-agent overview slides were condensed
 into the retained workflow/code slides and their notes to reach exactly 20 slides.
+Slide 10 replaces the local setup walkthrough with Antigravity App vs IDE
+integration: the standalone desktop command center versus an extension in an
+existing editor such as VS Code. Notes distinguish legacy standalone IDE releases
+from the current App/extension surfaces and include official documentation links.
 
 They describe the current **three-question**
 Name Race recap: 100 points and one third of the track per correct answer,
