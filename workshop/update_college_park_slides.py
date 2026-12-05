@@ -311,6 +311,95 @@ def text_color(shape, color):
             properties.attrib.pop("u", None)
 
 
+def google_theme(root):
+    accents = ("1A73E8", "188038", "C5221F")
+    tints = ("E8F0FE", "E6F4EA", "FCE8E6")
+    for node in root.xpath("./p:cSld/p:spTree/p:sp", namespaces=NS):
+        props = node.find(tag("p:spPr"))
+        transform = props.find(tag("a:xfrm"))
+        if transform is None:
+            continue
+        offset, extent = transform.find(tag("a:off")), transform.find(tag("a:ext"))
+        x, y, width, height = (int(value) / 12700 for value in
+                              (offset.get("x"), offset.get("y"), extent.get("cx"), extent.get("cy")))
+        value = "\n".join(node.xpath("./p:txBody//a:t/text()", namespaces=NS))
+        for effects in list(props.findall(tag("a:effectLst"))):
+            props.remove(effects)
+        etree.SubElement(props, tag("a:effectLst"))
+        effect_ref = node.find("p:style/a:effectRef", namespaces=NS)
+        if effect_ref is not None:
+            effect_ref.set("idx", "0")
+        geom = props.find(tag("a:prstGeom"))
+        if geom is not None and geom.get("prst") == "roundRect":
+            adjustments = geom.find(tag("a:avLst"))
+            if adjustments is not None:
+                for child in list(adjustments):
+                    adjustments.remove(child)
+                etree.SubElement(adjustments, tag("a:gd"), name="adj", fmla="val 4000")
+        if not value and height > 220 and x in (36.75, 259.5, 482.25, 480.75, 371.25):
+            for fill in list(props):
+                if etree.QName(fill).localname in ("solidFill", "gradFill", "noFill"):
+                    props.remove(fill)
+            props.insert(2, etree.Element(tag("a:noFill")))
+            line = props.find(tag("a:ln"))
+            if line is not None:
+                for child in list(line):
+                    line.remove(child)
+                etree.SubElement(line, tag("a:noFill"))
+        elif not value and height > 220 and y >= 80 and width < 720:
+            solid_fill(props, "FFFFFF")
+            line = props.find(tag("a:ln"))
+            if line is not None:
+                line.set("w", "9525")
+                solid_fill(line, "DADCE0")
+        if not value and 153 <= y <= 155 and 30 <= height <= 35:
+            solid_fill(props, tints[0 if x < 200 else 1 if x < 400 else 2])
+        if not value and 150 <= y <= 152 and width == height == 6:
+            current = props.xpath("./a:solidFill/a:srgbClr/@val", namespaces=NS)
+            colors = {"EA4335": "EA4335", "FBBC04": "FBBC04", "34A853": "34A853"}
+            if current and current[0] in colors:
+                solid_fill(props, colors[current[0]])
+        if value in ("VIBE", "TOOLS", "SETUP", "SKILLS", "MCP", "AGENT") and height <= 16:
+            selected = bool({"185ABC", "1A73E8"}.intersection(
+                props.xpath("./a:solidFill/a:srgbClr/@val", namespaces=NS)))
+            solid_fill(props, "1A73E8" if selected else "F1F3F4")
+            text_color(node, "FFFFFF" if selected else "5F6368")
+        elif value.isdigit() and width == height == 17:
+            solid_fill(props, "1A73E8")
+            text_color(node, "FFFFFF")
+        elif value:
+            if 156 <= y <= 158:
+                color = accents[0 if x < 200 else 1 if x < 400 else 2]
+            elif y < 40:
+                color = "1A73E8"
+            elif y >= 378:
+                color = "5F6368"
+            elif y < 100:
+                color = "202124"
+            elif 100 <= y < 142:
+                color = "5F6368"
+            else:
+                color = "202124"
+            text_color(node, color)
+            for link in node.xpath(".//a:rPr[a:hlinkClick]", namespaces=NS):
+                solid_fill(link, "1A73E8")
+        if not value and y == 98.25 and height == 24.75:
+            solid_fill(props, "E8F0FE")
+        if y >= 400 and width == 720:
+            for fill in list(props):
+                if etree.QName(fill).localname in ("solidFill", "gradFill", "noFill"):
+                    props.remove(fill)
+            gradient = etree.Element(tag("a:gradFill"), rotWithShape="1")
+            stops = etree.SubElement(gradient, tag("a:gsLst"))
+            for start, end, color in ((0, 24999, "4285F4"), (25000, 49999, "EA4335"),
+                                      (50000, 74999, "FBBC04"), (75000, 100000, "34A853")):
+                for position in (start, end):
+                    etree.SubElement(etree.SubElement(stops, tag("a:gs"), pos=str(position)),
+                                     tag("a:srgbClr"), val=color)
+            etree.SubElement(gradient, tag("a:lin"), ang="0", scaled="1")
+            props.insert(2, gradient)
+
+
 def polish_slide(root, slide, number, title_template, header_fills):
     shapes = {int(node.get("id")): node.getparent().getparent()
               for node in root.xpath(".//p:sp/p:nvSpPr/p:cNvPr", namespaces=NS)}
@@ -566,7 +655,7 @@ def update(path):
     assert len(parts) == len(deck.slides) in (20, 23)
     template = etree.fromstring(entries[parts[1]])
     title_template = template.xpath('.//p:sp[p:nvSpPr/p:cNvPr/@id="3"]', namespaces=NS)[0]
-    header_fills = [template.xpath(f'.//p:sp[p:nvSpPr/p:cNvPr/@id="{shape_id}"]/p:spPr/a:gradFill',
+    header_fills = [template.xpath(f'.//p:sp[p:nvSpPr/p:cNvPr/@id="{shape_id}"]/p:spPr/*[self::a:gradFill or self::a:solidFill]',
                                   namespaces=NS)[0] for shape_id in (11, 16, 21)]
     changed = {}
     for position, (part, slide) in enumerate(zip(parts, deck.slides), 1):
@@ -633,6 +722,8 @@ def update(path):
             changed[rel_name] = serialize(slide_rels)
             rebuild_repository_qr(root, entries, part, changed)
             changed[part] = serialize(root)
+        google_theme(root)
+        changed[part] = serialize(root)
     closing_part = parts[-1]
     compact_presentation(entries, changed)
     with NamedTemporaryFile(dir=path.parent, suffix=".pptx", delete=False) as handle:

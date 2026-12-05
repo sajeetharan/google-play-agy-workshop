@@ -18,7 +18,10 @@ speaker slot. This is 9:30-11:00 PM IST. Confirm your start time with organizers
 
 The College Park copies retain the existing artwork, portrait, repository QR,
 demo/website hyperlinks and native animations. All slides use a white/navy
-visual system with blue, teal and pink card headers. Presenter prompts, demo
+Google-inspired visual system: clean white backgrounds, charcoal text, flat
+light-blue/green/red card headers, subtle borders and a four-color footer.
+This is an independent presentation theme, not an official Google template.
+Presenter prompts, demo
 rehearsal reminders and timings are in PowerPoint speaker notes, not the
 audience-facing slides. The final slide retains only the Name Race repository
 and numbered build guide; the Antigravity documentation and workshop-repository
